@@ -50,8 +50,10 @@ def get_word_definitions(word):
 
 
 
+
 def format_definitions_for_anki(definitions):
-    html_parts = []
+    html_parts = [
+    '<div style="text-align: left; font-size: 15px; line-height: 1.35;">']
 
     current_part_of_speech = None
     number = 0
@@ -64,21 +66,30 @@ def format_definitions_for_anki(definitions):
             number = 0
 
             html_parts.append(
-                f"<h3>{escape(part_of_speech.title())}</h3>"
+                f'<h3 style="margin-bottom: 10px;">'
+                f'{escape(part_of_speech.title())}</h3>'
             )
 
         number += 1
 
         html_parts.append(
-            f"<p>{number}. {escape(item['definition'])}</p>"
+            f'<div style="margin-bottom: 8px;">'
+            f'{number}. {escape(item["definition"])}'
+            f'</div>'
         )
 
         if item["example"]:
             html_parts.append(
-                f"<p><i>Example: {escape(item['example'])}</i></p>"
+                f'<div style="margin: 0 0 12px 20px; '
+                f'font-size: 0.9em; color: gray;">'
+                f'<i>Example: {escape(item["example"])}</i>'
+                f'</div>'
             )
 
+    html_parts.append("</div>")
+
     return "\n".join(html_parts)
+
 
 
 

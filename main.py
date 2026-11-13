@@ -24,6 +24,14 @@ def main():
         if word.casefold() not in anki_words
     ]
 
+    new_words = [
+    "aberration",
+    "abhorrent",
+    "ambivalent",
+    "ephemeral",
+    "propounded"
+]
+
     print(f"Words on Kobo: {len(cleaned_words)}")
     print(f"Words already in Anki: {len(anki_words)}")
     print(f"New words to import: {len(new_words)}")
