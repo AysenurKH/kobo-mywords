@@ -1,5 +1,7 @@
 import requests
 from html import escape
+from lemminflect import getAllLemmas
+# Lemmatization means finding the dictionary form of a word.
 
 
 # https://api.dictionaryapi.dev/api/v2/entries/en/<word>
@@ -50,7 +52,6 @@ def get_word_definitions(word):
 
 
 
-
 def format_definitions_for_anki(definitions):
     html_parts = [
     '<div style="text-align: left; font-size: 15px; line-height: 1.35;">']
@@ -92,20 +93,44 @@ def format_definitions_for_anki(definitions):
 
 
 
+def lookup_word(word):
+    # First try the original word
+    definitions = get_word_definitions(word)
 
+    if definitions:
+        return {
+            "original_word": word,
+            "dictionary_word": word,
+            "definitions": definitions
+        }
+
+    # Only try lemmatization for single word words
+    if " " in word:
+        return None
+
+    possible_lemmas = getAllLemmas(word)
+    # tried set prevents repeated dictionary requests for the same candidate
+    tried = {word.casefold()}
+
+    for lemmas in possible_lemmas.values():
+        for lemma in lemmas:
+            if lemma.casefold() in tried:
+                continue
+
+            tried.add(lemma.casefold())
+
+            definitions = get_word_definitions(lemma)
+
+            if definitions:
+                return {
+                    "original_word": word,
+                    "dictionary_word": lemma,
+                    "definitions": definitions
+                }
+
+    return None
 
 
 
 if __name__ == "__main__":
-    word = "slug"
-
-    definitions = get_word_definitions(word)
-
-    if definitions:
-        print(f"Found {len(definitions)} definitions for '{word}'")
-
-        formatted_back = format_definitions_for_anki(definitions)
-
-        print(formatted_back)
-    else:
-        print(f"No definitions found for '{word}'")
+    print(getAllLemmas("propounded"))

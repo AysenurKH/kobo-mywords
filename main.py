@@ -2,7 +2,8 @@ from pathlib import Path
 
 from get_words_from_db_file import get_kobo_words_as_list, clean_words, normalize_word
 from anki import get_existing_words, add_flashcard, create_deck
-from dictionary import get_word_definitions, format_definitions_for_anki
+from dictionary import lookup_word, format_definitions_for_anki
+from html import escape
 
 
 
@@ -19,9 +20,16 @@ def main():
     anki_words = get_existing_words(deck_name)
 
     # Step 3: Find new words
+ #   new_words = [
+  #  word for word in cleaned_words
+   # if normalize_word(word) not in anki_words
+#]
     new_words = [
-    word for word in cleaned_words
-    if normalize_word(word) not in anki_words
+    "propounded",
+    "euphemisms",
+    "blundering",
+    "brougham.",
+    "Coriolis effect"
 ]
 
     print(f"Words on Kobo: {len(cleaned_words)}")
@@ -40,6 +48,7 @@ def main():
         return
 
     # Step 5: Import words
+    
     successful = 0
     failed_words = []
 
@@ -47,18 +56,25 @@ def main():
         try:
             print(f"\nProcessing: {word}")
 
-            # Dictionary API -> Python list
-            definitions = get_word_definitions(word)
+            result = lookup_word(word)
 
-            if not definitions:
+            if result is None:
                 print(f"No definitions found for {word}")
                 failed_words.append(word)
                 continue
 
-            # Pyhton list -> HTML str
-            formatted_back = format_definitions_for_anki(definitions)
+            formatted_back = format_definitions_for_anki(result["definitions"])
 
-            # HTML str -> Anki note
+            dictionary_word = result["dictionary_word"]
+
+            if dictionary_word.casefold() != word.casefold():
+                label = (
+                    f'<div style="font-size: 13px; color: gray;">'
+                    f'Dictionary form: {escape(dictionary_word)}'
+                    f'</div>'
+                )
+                formatted_back = label + formatted_back
+
             note_id = add_flashcard(deck_name, word, formatted_back)
 
             print(f"Created note: {note_id}")
@@ -74,9 +90,19 @@ def main():
     print(f"Failed or skipped: {len(failed_words)}")
 
     if failed_words:
-        print("\nWords that could not be imported:")
-        for word in failed_words:
-            print(f"- {word}")
+        save_unresolved_words(failed_words)
+
+
+# we create txt file with the word that could not be imported
+def save_unresolved_words(words):
+    output_path = Path(__file__).parent / "unresolved_words.txt"
+
+    # with open() opens the file in write mode, with keyword ensures the file is closed when done
+    with open(output_path, "w", encoding="utf-8") as file:
+        for word in words:
+            file.write(word + "\n")
+
+    print(f"Unresolved words saved to: {output_path}")
 
 
 
