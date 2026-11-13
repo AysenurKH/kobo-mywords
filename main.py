@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from get_words_from_db_file import get_kobo_words_as_list, clean_words
+from get_words_from_db_file import get_kobo_words_as_list, clean_words, normalize_word
 from anki import get_existing_words, add_flashcard, create_deck
 from dictionary import get_word_definitions, format_definitions_for_anki
 
@@ -20,16 +20,8 @@ def main():
 
     # Step 3: Find new words
     new_words = [
-        word for word in cleaned_words
-        if word.casefold() not in anki_words
-    ]
-
-    new_words = [
-    "aberration",
-    "abhorrent",
-    "ambivalent",
-    "ephemeral",
-    "propounded"
+    word for word in cleaned_words
+    if normalize_word(word) not in anki_words
 ]
 
     print(f"Words on Kobo: {len(cleaned_words)}")

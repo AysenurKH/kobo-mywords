@@ -1,5 +1,6 @@
 import requests
 from dictionary import get_word_definitions, format_definitions_for_anki
+from get_words_from_db_file import normalize_word
 
 ANKI_URL = "http://127.0.0.1:8765"
 
@@ -140,7 +141,7 @@ def get_existing_words(deck_name):
 
         if "Front" in fields:
             word = fields["Front"]["value"]
-            existing_words.add(word.strip().casefold())
+            existing_words.add(normalize_word(word))
 
     return existing_words
 

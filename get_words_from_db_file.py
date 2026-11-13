@@ -17,13 +17,15 @@ def get_kobo_words_as_list(database_path):
 
     return list_of_words
 
+
+
 def clean_words(words):
     cleaned_words = []
     seen_words = set()
 
     for word in words:
         cleaned_word = word.strip().strip(".,!?;:")
-        normalized_word = cleaned_word.casefold()
+        normalized_word = normalize_word(word)
 
         if normalized_word and normalized_word not in seen_words:
             cleaned_words.append(cleaned_word)
@@ -31,6 +33,9 @@ def clean_words(words):
 
     return cleaned_words
 
+
+def normalize_word(word):
+    return word.strip().strip(".,!?;:").casefold()
 
 
 #get_kobo_words_as_list(database_path="C:\\Users\\Aysenur\\Desktop\\Kobo My Words\\python version\\KoboReader.sqlite")
