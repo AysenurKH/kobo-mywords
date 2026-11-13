@@ -22,7 +22,7 @@ def clean_words(words):
     seen_words = set()
 
     for word in words:
-        cleaned_word = word.strip()
+        cleaned_word = word.strip().strip(".,!?;:")
         normalized_word = cleaned_word.casefold()
 
         if normalized_word and normalized_word not in seen_words:
