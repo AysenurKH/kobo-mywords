@@ -83,12 +83,73 @@ def add_flashcard(deck_name, word, definition):
 
 
 
+def get_existing_words(deck_name):
+    # First request: Find all notes in the deck
+    request_data = {
+        "action": "findNotes",
+        "version": 6,
+        "params": {
+            "query": f'deck:"{deck_name}"'
+        }
+    }
+
+    response = requests.post(
+        ANKI_URL,
+        json=request_data,
+        timeout=10
+    )
+    response.raise_for_status()
+
+    result = response.json()
+
+    if result["error"] is not None:
+        raise Exception(result["error"])
+
+    note_ids = result["result"]
+
+    if not note_ids:
+        return set()
+
+    # Second request: Get information about the notes
+    request_data = {
+        "action": "notesInfo",
+        "version": 6,
+        "params": {
+            "notes": note_ids
+        }
+    }
+
+    response = requests.post(
+        ANKI_URL,
+        json=request_data,
+        timeout=10
+    )
+    response.raise_for_status()
+
+    result = response.json()
+
+    if result["error"] is not None:
+        raise Exception(result["error"])
+
+    notes = result["result"]
+
+    existing_words = set()
+
+    for note in notes:
+        fields = note["fields"]
+
+        if "Front" in fields:
+            word = fields["Front"]["value"]
+            existing_words.add(word.strip().casefold())
+
+    return existing_words
+
 
 
 
 if __name__ == "__main__":
     deck_name = "Kobo Test"
-    word = "slug"
+    word = "coffee"
 
     # Create the deck if it doesn't already exist
     create_deck(deck_name)
