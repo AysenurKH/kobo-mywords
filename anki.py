@@ -1,4 +1,5 @@
 import requests
+from dictionary import get_word_definitions, format_definitions_for_anki
 
 ANKI_URL = "http://127.0.0.1:8765"
 
@@ -87,13 +88,27 @@ def add_flashcard(deck_name, word, definition):
 
 if __name__ == "__main__":
     deck_name = "Kobo Test"
+    word = "slug"
 
+    # Create the deck if it doesn't already exist
     create_deck(deck_name)
 
-    note_id = add_flashcard(
-        deck_name,
-        "Chicken",
-        "Cute animal."
-    )
+    # Retrieve definitions from the dictionary API
+    definitions = get_word_definitions(word)
 
-    print(f"Successfully created note: {note_id}")
+    if definitions:
+        # Convert definitions into HTML for Anki
+        formatted_back = format_definitions_for_anki(definitions)
+
+        # Create the flashcard
+        note_id = add_flashcard(
+            deck_name,
+            word,
+            formatted_back
+        )
+
+        print(f"Created flashcard for '{word}'")
+        print(f"Anki note ID: {note_id}")
+
+    else:
+        print(f"No definitions found for '{word}'")
